@@ -262,14 +262,14 @@
       }
       form.classList.add("is-sent");
       status.className = "form__status ok";
-      status.innerHTML = `<em>Thank you, ${esc(data.name)}.</em>You're on the 2027 list.` +
+      status.innerHTML = `<em>Thank you, ${esc(data.name)}.</em>You're in for year five.` +
         (C.preview ? `<small>Preview only: sign-ups save once the site is live.</small>` : "");
       $("#nextSteps").hidden = false;
       onScroll();
     } catch (err) {
       status.className = "form__status bad";
       status.textContent = "That didn't go through. Check your connection and try again.";
-      btn.disabled = false; btn.textContent = "Join the list";
+      btn.disabled = false; btn.textContent = "Get first access";
     }
   });
 

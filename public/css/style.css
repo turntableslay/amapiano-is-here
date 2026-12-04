@@ -887,3 +887,9 @@ body.grooving .badge { animation-duration: 4.25s; }
   .formcard__title { font-size: 1.7rem; }
   .formcard__note { margin-bottom: 14px; }
 }
+/* 2027: what's coming list in the anniversary section */
+.note__list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; max-width: 44ch; }
+.note__list li { display: grid; gap: 2px; padding-left: 22px; position: relative; color: #F6E58A; }
+.note__list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+.note__list strong { font-family: var(--body); font-weight: 800; font-size: 1.12rem; }
+.note__list span { font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; opacity: .9; }

@@ -5,9 +5,9 @@ Plain HTML, CSS and JavaScript, hosted as a Cloudflare Worker deployed from GitH
 
 ## What's on the page
 
-1. **Hero:** full-bleed crowd photo, the logo, "See you in 2027." and the sign-up form, all in the first screen.
+1. **Hero:** full-bleed crowd photo, the logo, "Five years. 2027." and the sign-up form, all in the first screen.
 2. **Photo wall:** counter-scrolling rows of event photos and a clip. Tap to open any photo.
-3. **Anniversary note:** the 4th anniversary message, with a button back to the form.
+3. **Year five:** the 5-year anniversary in 2027 and what's coming next year, with a button back to the form.
 4. **Who's played the room:** scrolling name rows (social proof).
 5. **Playlist:** Spotify embed and follow button.
 6. **Closing call:** one more button back to the form.
