@@ -16,8 +16,23 @@ On phones, a "Get on the 2027 list" bar sticks to the bottom once the form is of
 
 ## Edit the content
 
-Everything is in **`public/js/config.js`**: links, Spotify playlist, form endpoint, the list tag, the names, and the photo wall.
+- **`public/js/config.js`**: links, Spotify playlist, form endpoint and the list tag.
+- **`public/index.html`**: the artist names (the `artistList` list), the photo wall tiles and the FAQ answers.
+  These live in the HTML on purpose: AI search tools (ChatGPT, Claude, Perplexity) don't run JavaScript,
+  so anything added by script is invisible to them.
+- If you change an FAQ answer, update the same answer in the `FAQPage` block of the
+  `<script type="application/ld+json">` at the top of `index.html` so the two match.
 Every sign-up is sent with `list: "aih-2027-interest"` so you can segment it in your CRM.
+
+## SEO and AEO (search and AI answers)
+
+- **Structured data** (JSON-LD in `index.html`): Organization (Global Bounce Presents), WebSite, WebPage,
+  EventSeries (Amapiano Is Here: Seattle and Portland, performers, 21+) and FAQPage.
+- **When 2027 dates are announced**, add one `Event` per night (name, `startDate`, venue address, ticket `offers`)
+  to the JSON-LD. That makes each date eligible for Google's event listings.
+- **`robots.txt`** welcomes search and AI crawlers and points to **`sitemap.xml`**. Update the sitemap's `lastmod` dates when pages change.
+- **Privacy Policy (`/privacy`) and SMS Terms (`/terms`)** are linked from the form, as carriers require for SMS registration.
+  They are templates: have them reviewed before you register your texting campaign.
 
 ## Project layout
 
@@ -27,9 +42,11 @@ amapiano-is-here/
 │   ├── index.html
 │   ├── 404.html
 │   ├── css/style.css
-│   ├── js/config.js        ← ★ all editable content
+│   ├── js/config.js        ← links and form settings
 │   ├── js/main.js
-│   ├── assets/             ← logo, photos, clips, favicon, share image
+│   ├── privacy.html, terms.html ← required for SMS sign-ups
+│   ├── sitemap.xml, site.webmanifest
+│   ├── assets/             ← logo, fonts, photos (WebP + JPEG), clips, icons, share image
 │   ├── _headers            ← security + caching rules
 │   └── robots.txt
 ├── src/worker.js           ← handles the sign-up form (POST /api/subscribe)
@@ -76,6 +93,6 @@ Then open http://localhost:8787.
 
 ## Adding photos
 
-Photos live in `public/assets/photos/` in two sizes each: `<name>-800.jpg` and `<name>-1600.jpg` (JPEG, quality ~75).
+Photos live in `public/assets/photos/` in two sizes and two formats each: `<name>-800.webp`, `<name>-1600.webp`, plus `.jpg` fallbacks.
 Clips live in `public/assets/clips/` (MP4, muted, with a `.jpg` poster frame).
-Add a photo to the `gallery` list in `public/js/config.js` as `{ photo: "<name>", w, h, alt }`, where `w`/`h` is the 800px file's size.
+To add a photo, copy an existing photo tile inside `galleryGrid` in `public/index.html`, change the file names, the `aspect-ratio` and `width`/`height` (the 800px file's size), and write a short `alt` description.

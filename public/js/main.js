@@ -10,12 +10,11 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* ---------- Links ---------- */
+  /* ---------- Links (static in the HTML; config can override) ---------- */
   $("#year").textContent = new Date().getFullYear();
   const L = C.links || {};
-  if (L.instagram) $("#igLink").href = L.instagram; else $("#igLink").parentElement.remove();
+  if (L.instagram) $$('a[href*="instagram.com"]').forEach(a => { a.href = L.instagram; });
   if (L.email) { $("#mailLink").href = "mailto:" + L.email; $("#mailLink").textContent = L.email; }
-  else $("#mailLink").parentElement.remove();
   if (L.presenter) $("#presenterLink").href = L.presenter;
 
   /* ---------- Nav + sticky sign-up button ---------- */
@@ -34,45 +33,31 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
-  /* ---------- Who's played the room: scrolling names ---------- */
-  const N = C.names || {};
-  const rows = [
-    { label: "Headliners", names: N.headliners || [], cls: "marquee__row--big", speed: 1 },
-    { label: "Residents", names: N.residents || [], cls: "marquee__row--outline", speed: -0.8 },
-    { label: "Guests", names: N.guests || [], cls: "marquee__row--gold", speed: 1.25 }
-  ].filter(r => r.names.length);
-  $("#marquee").innerHTML = rows.map(r => {
-    const unit = `<em>${esc(r.label)}</em>` + r.names.map(n => `<span>${esc(n)}</span><i></i>`).join("");
+  /* ---------- Who's played the room: scrolling names, built from the list in the HTML ---------- */
+  const rowStyle = { Headliners: ["marquee__row--big", 1], Residents: ["marquee__row--outline", -0.8], Guests: ["marquee__row--gold", 1.25] };
+  $("#marquee").innerHTML = $$("#artistList li").map(li => {
+    const label = li.dataset.group;
+    const names = $$("span", li).map(s => s.textContent);
+    const [cls, speed] = rowStyle[label] || ["marquee__row--gold", 1];
+    const unit = `<em>${esc(label)}</em>` + names.map(n => `<span>${esc(n)}</span><i></i>`).join("");
     const half = Array(4).fill(unit).join("");
-    return `<div class="marquee__row ${r.cls}" data-speed="${r.speed}"><div class="marquee__track">${half}${half}</div></div>`;
+    return `<div class="marquee__row ${cls}" data-speed="${speed}"><div class="marquee__track">${half}${half}</div></div>`;
   }).join("");
-  $("#artistList").innerHTML = rows.map(r => `<li>${esc(r.label)}: ${r.names.map(esc).join(", ")}</li>`).join("");
 
-  /* ---------- Photo wall: counter-scrolling rows ---------- */
-  const flat = (C.gallery || []).filter(it => it.photo || it.clip);
-  const photoSrc = (p, w) => `assets/photos/${p}-${w}.jpg`;
+  /* ---------- Photo wall: tiles are in the HTML; JS adds motion and the viewer ---------- */
   const gridEl = $("#galleryGrid");
-  const rowCount = Math.max(1, Math.min(4, C.galleryRows || 3));
-  const rowsOf = Array.from({ length: rowCount }, () => []);
-  flat.forEach((it, i) => rowsOf[i % rowCount].push(i));
-  const tileHtml = i => {
-    const it = flat[i];
-    const media = it.clip
-      ? `<video src="${esc(it.clip)}" poster="${esc(it.poster || "")}" muted loop playsinline autoplay preload="metadata"></video>`
-      : `<img src="${photoSrc(it.photo, 800)}" srcset="${photoSrc(it.photo, 800)} 800w, ${photoSrc(it.photo, 1600)} 1600w" sizes="(max-width: 640px) 50vw, 520px"${it.w ? ` width="${it.w}" height="${it.h}"` : ""} alt="${esc(it.alt)}" loading="lazy" decoding="async">`;
-    const ratio = it.clip ? "4 / 5" : (it.w ? `${it.w} / ${it.h}` : "4 / 5");
-    return `<button class="tile" style="aspect-ratio:${ratio}" data-i="${i}" aria-label="Open photo: ${esc(it.alt)}">${media}</button>`;
-  };
-  gridEl.innerHTML = rowsOf.map((ids, ri) => `
-    <div class="reel" data-dir="${ri % 2 ? 1 : -1}">
-      <div class="reel__viewport"><div class="reel__track">${ids.map(tileHtml).join("")}</div></div>
-    </div>`).join("");
+  const flat = $$(".tile", gridEl).sort((a, b) => a.dataset.i - b.dataset.i).map(t => {
+    const img = $("img", t);
+    return t.dataset.clip
+      ? { clip: t.dataset.clip, poster: t.dataset.poster, alt: t.getAttribute("aria-label").replace(/^Open video: /, "") }
+      : { full: t.dataset.full, fallback: img ? img.currentSrc || img.src : "", alt: img ? img.alt : "" };
+  });
 
   // pause clips that are off screen
   const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting && !reduceMotion) e.target.play().catch(() => {}); else e.target.pause();
   }), { threshold: 0.15 }) : null;
-  const watchVideos = () => { if (vio) $$("video").forEach(v => vio.observe(v)); };
+  const watchVideos = () => { if (vio) $$("#galleryGrid video").forEach(v => { v.preload = "metadata"; vio.observe(v); }); };
   if (reduceMotion) $$("video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); });
 
   const reels = $$(".reel").map(el => ({
@@ -115,7 +100,7 @@
     const g = flat[lbIndex];
     lbMedia.innerHTML = g.clip
       ? `<video src="${esc(g.clip)}" poster="${esc(g.poster || "")}" muted loop playsinline autoplay controls></video>`
-      : `<img src="${photoSrc(g.photo, 1600)}" alt="${esc(g.alt)}">`;
+      : `<picture><source type="image/webp" srcset="${esc(g.full)}"><img src="${esc(g.fallback)}" alt="${esc(g.alt)}"></picture>`;
     lbCap.textContent = `${lbIndex + 1} of ${flat.length}`;
   }
   function openLb(i) {
@@ -158,9 +143,10 @@
   if (m) {
     const url = `https://open.spotify.com/playlist/${m[1]}`;
     follow.href = url;
+    $$('a[href*="open.spotify.com/playlist"]').forEach(a => { a.href = url; });
     player.innerHTML = C.preview
       ? vinyl("The Amapiano Is Here playlist", `The Spotify player shows here on the live site. <a href="${url}" target="_blank" rel="noopener">Open it on Spotify</a>.`)
-      : `<iframe title="Amapiano Is Here playlist on Spotify" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/${m[1]}?utm_source=generator" width="100%" height="352" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      : `<iframe title="Amapiano Is Here playlist on Spotify" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/${m[1]}?utm_source=generator" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
   } else {
     $("#playlist").remove();
   }
@@ -278,6 +264,7 @@
       status.className = "form__status ok";
       status.innerHTML = `<em>Thank you, ${esc(data.name)}.</em>You're on the 2027 list.` +
         (C.preview ? `<small>Preview only: sign-ups save once the site is live.</small>` : "");
+      $("#nextSteps").hidden = false;
       onScroll();
     } catch (err) {
       status.className = "form__status bad";
