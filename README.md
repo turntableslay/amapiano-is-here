@@ -29,8 +29,8 @@ Every sign-up is sent with `list: "aih-2027-interest"` so you can segment it in 
 Sign-ups are collected by **Cymbal** (page 130661, form 1700), embedded in the hero card.
 - The IDs live in `public/js/config.js` under `cymbal`. Change them there if you swap forms.
 - Cymbal draws its form inside a frame from `app.cymbal.co`, so the site's CSS can't style the fields.
-  Set these in Cymbal's form editor so it matches the card: background `#F6EEDF` (or transparent),
-  text `#110D0B`, button `#FFB81C` with `#110D0B` text, rounded/pill button.
+  The card is dark (`#110D0B`) to suit Cymbal's light text and see-through fields. For a closer brand
+  match, set the button in Cymbal to `#FFB81C` with `#110D0B` text.
 - Set the SMS consent wording, the thank-you message and the email/SMS automations in Cymbal.
   The consent should link to `https://www.amapianoishere.com/terms` and `/privacy`.
 - `public/_headers` allows Cymbal's scripts (`cymb.co`, `betterstack.net`) and frame (`app.cymbal.co`).

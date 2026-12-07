@@ -916,3 +916,16 @@ body.grooving .badge { animation-duration: 4.25s; }
 @media (max-width: 640px) { .cymbal { margin-inline: -4px; min-height: 380px; } }
 @media (prefers-reduced-motion: reduce) { .cymbal__spinner { animation: none; } }
 .cymbal:has(.cymbal__fallback:not([hidden])) { min-height: 0; }
+
+/* Dark form card: Cymbal's form uses light text and translucent fields, built for a dark ground */
+.formcard { background: var(--ink); color: var(--cream); border-color: var(--cream); box-shadow: 8px 8px 0 var(--gold); }
+.formcard__title { color: var(--gold); }
+.formcard__note { color: rgba(246,238,223,.82); }
+.formcard__legal { color: rgba(246,238,223,.7); }
+.formcard__legal a, .formcard .cymbal__fallback a { color: var(--cream); }
+.cymbal__loading { border-color: rgba(246,238,223,.25); color: rgba(246,238,223,.8); }
+.cymbal__spinner { border-color: rgba(246,238,223,.2); border-top-color: var(--gold); }
+.cymbal__fallback { background: #1d1714; border-color: var(--gold); color: var(--cream); }
+.cymbal__mount iframe { color-scheme: normal; }
+@media (max-width: 960px) { .formcard { box-shadow: 6px 6px 0 var(--gold); } }
+.cymbal { min-height: 300px; }
