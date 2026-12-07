@@ -19,6 +19,10 @@ window.AIH = {
      "/api/subscribe" = the Worker in /src/worker.js.
      Or paste a Formspree / other form endpoint URL.
      listTag is sent with every sign-up so you can segment the 2027 list in your CRM. */
-  formEndpoint: "/api/subscribe",
+  formEndpoint: "/api/subscribe",       // not used while Cymbal collects sign-ups
   listTag: "aih-2027-interest",
+
+  /* ---------- Cymbal sign-up form ----------
+     From the Cymbal embed code. Change these if you swap to a different Cymbal form. */
+  cymbal: { pageId: 130661, atomFormId: 1700, elementId: "cymbal-form-widget-74591773" }
 };

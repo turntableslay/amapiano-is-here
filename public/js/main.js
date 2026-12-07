@@ -28,7 +28,7 @@
   function onScroll() {
     nav.classList.toggle("is-solid", window.scrollY > 40);
     const pastHero = window.scrollY > window.innerHeight * 0.6;
-    sticky.hidden = !(pastHero && !formVisible && !form.classList.contains("is-sent"));
+    sticky.hidden = !(pastHero && !formVisible);
     document.body.classList.toggle("has-sticky", !sticky.hidden);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -193,85 +193,42 @@
     requestAnimationFrame(loop);
   }
 
-  /* ---------- Sign-up form ---------- */
-  const form = $("#joinForm");
-  const status = $("#formStatus");
-  const btn = $("#joinBtn");
-  const rules = {
-    name: v => v.trim().length > 0,
-    email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
-    phone: v => !v.trim() || v.replace(/\D/g, "").replace(/^1/, "").length === 10
-  };
-  function check(name) {
-    const input = form.elements[name];
-    const ok = rules[name](input.value);
-    input.closest(".field").classList.toggle("is-bad", !ok);
-    input.setAttribute("aria-invalid", !ok);
-    if (ok) input.removeAttribute("aria-describedby"); else input.setAttribute("aria-describedby", "err-" + name);
-    return ok;
-  }
-  Object.keys(rules).forEach(n => {
-    form.elements[n].addEventListener("blur", () => { if (form.elements[n].value) check(n); });
-    form.elements[n].addEventListener("input", () => { if (form.elements[n].closest(".field").classList.contains("is-bad")) check(n); });
-  });
-  form.elements.phone.addEventListener("input", e => {
-    const d = e.target.value.replace(/\D/g, "").replace(/^1/, "").slice(0, 10);
-    if (!d) return;
-    e.target.value = d.length < 4 ? `(${d}` : d.length < 7 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
-  });
-
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-    if (Object.keys(rules).map(check).includes(false)) {
-      const firstBad = $(".field.is-bad input", form);
-      if (firstBad) firstBad.focus();
-      status.className = "form__status bad";
-      status.textContent = "Fix the highlighted fields to join.";
-      return;
-    }
-    if (form.elements.sms_consent.checked && !form.elements.phone.value.trim()) {
-      status.className = "form__status bad";
-      status.textContent = "Add a mobile number to get text alerts, or untick the text box.";
-      form.elements.phone.focus();
-      return;
-    }
-    const data = {
-      name: form.elements.name.value.trim(),
-      email: form.elements.email.value.trim(),
-      phone: form.elements.phone.value.trim(),
-      city: form.elements.city.value,
-      interests: ["2027-tickets"],
-      list: C.listTag || "aih-2027-interest",
-      sms_consent: form.elements.sms_consent.checked,
-      company: form.elements.company.value, // honeypot
-      source: "amapianoishere.com",
-      submitted_at: new Date().toISOString()
-    };
-    btn.disabled = true; btn.textContent = "Joining…";
-    status.className = "form__status"; status.textContent = "";
+  /* ---------- Sign-up form: Cymbal widget ----------
+     Cymbal renders its form in a frame from app.cymbal.co. Fields, button, colours,
+     consent text and the thank-you message are set in Cymbal's form editor. */
+  const CYM = Object.assign({ pageId: 130661, atomFormId: 1700, elementId: "cymbal-form-widget-74591773" }, C.cymbal || {});
+  const cymLoading = $("#cymbalLoading"), cymFallback = $("#cymbalFallback"), cymMount = $("#" + CYM.elementId);
+  let cymStarted = false;
+  function startCymbal() {
+    if (cymStarted || !window.LegoFormWidget) return;
+    cymStarted = true;
     try {
-      if (C.preview) {
-        await new Promise(r => setTimeout(r, 500)); // preview: nothing is sent
-      } else {
-        const res = await fetch(C.formEndpoint || "/api/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(data)
-        });
-        if (!res.ok) throw new Error(res.status);
-      }
-      form.classList.add("is-sent");
-      status.className = "form__status ok";
-      status.innerHTML = `<em>Thank you, ${esc(data.name)}.</em>You're in for year five.` +
-        (C.preview ? `<small>Preview only: sign-ups save once the site is live.</small>` : "");
-      $("#nextSteps").hidden = false;
-      onScroll();
-    } catch (err) {
-      status.className = "form__status bad";
-      status.textContent = "That didn't go through. Check your connection and try again.";
-      btn.disabled = false; btn.textContent = "Get first access";
+      window.LegoFormWidget.create({ pageId: CYM.pageId, atomFormId: CYM.atomFormId, elementId: CYM.elementId });
+    } catch (err) { showCymFallback(); return; }
+    // hide the loader once Cymbal's frame appears (now or after it renders)
+    const ready = () => {
+      const f = cymMount.querySelector("iframe");
+      if (!f) return false;
+      f.title = "Amapiano Is Here 2027 sign-up form";
+      f.addEventListener("load", () => { cymLoading.hidden = true; }, { once: true });
+      setTimeout(() => { cymLoading.hidden = true; }, 2500);
+      return true;
+    };
+    if (!ready()) {
+      const mo = new MutationObserver(() => { if (ready()) mo.disconnect(); });
+      mo.observe(cymMount, { childList: true, subtree: true });
     }
-  });
+  }
+  function showCymFallback() { if (cymMount.querySelector("iframe")) return; cymLoading.hidden = true; cymFallback.hidden = false; }
+  if (C.preview) {
+    cymLoading.querySelector("span:last-child").textContent = "The Cymbal sign-up form appears here on the live site.";
+    cymLoading.querySelector(".cymbal__spinner").remove();
+  } else {
+    const s = $("#cymbalScript");
+    if (window.LegoFormWidget) startCymbal();
+    else if (s) { s.addEventListener("load", startCymbal); s.addEventListener("error", showCymFallback); }
+    setTimeout(() => { startCymbal(); showCymFallback(); }, 10000);
+  }
 
   onScroll();
 })();

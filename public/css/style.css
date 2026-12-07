@@ -893,3 +893,26 @@ body.grooving .badge { animation-duration: 4.25s; }
 .note__list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
 .note__list strong { font-family: var(--body); font-weight: 800; font-size: 1.12rem; }
 .note__list span { font-family: var(--serif); font-size: 1.15rem; line-height: 1.35; opacity: .9; }
+
+/* ============================================================
+   CYMBAL SIGN-UP WIDGET
+   The form itself renders in Cymbal's frame; style its fields in Cymbal:
+   background #F6EEDF (or transparent), text #110D0B, button #FFB81C with #110D0B text.
+   ============================================================ */
+.cymbal { position: relative; min-height: 360px; margin: 4px -6px 0; border-radius: var(--r-sm); }
+.cymbal__mount { position: relative; z-index: 1; }
+.cymbal__mount iframe { display: block; width: 100% !important; border: 0; background: transparent; color-scheme: light; }
+.cymbal__loading {
+  position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  border: 2px dashed rgba(17,13,11,.22); border-radius: var(--r-sm); padding: 24px; text-align: center;
+  font-weight: 700; color: #4a3d34;
+}
+.cymbal__loading[hidden] { display: none; }
+.cymbal__spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid rgba(17,13,11,.15); border-top-color: var(--red); animation: cymspin .8s linear infinite; }
+@keyframes cymspin { to { transform: rotate(360deg); } }
+.cymbal__fallback { position: relative; z-index: 2; margin: 0; padding: 16px; border-radius: var(--r-sm); background: #fff; border: 2px solid var(--ink); font-weight: 600; line-height: 1.5; }
+.cymbal__fallback a, .formcard__legal a { color: var(--ink); font-weight: 700; }
+.formcard__legal { margin: 14px 0 0; text-align: center; font-size: .82rem; font-weight: 600; color: #6a5a4e; }
+@media (max-width: 640px) { .cymbal { margin-inline: -4px; min-height: 380px; } }
+@media (prefers-reduced-motion: reduce) { .cymbal__spinner { animation: none; } }
+.cymbal:has(.cymbal__fallback:not([hidden])) { min-height: 0; }

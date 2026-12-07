@@ -5,7 +5,7 @@ Plain HTML, CSS and JavaScript, hosted as a Cloudflare Worker deployed from GitH
 
 ## What's on the page
 
-1. **Hero:** full-bleed crowd photo, the logo, "Five years. 2027." and the sign-up form, all in the first screen.
+1. **Hero:** full-bleed crowd photo, the logo, "Five years. 2027." and the Cymbal sign-up form, all in the first screen.
 2. **Photo wall:** counter-scrolling rows of event photos and a clip. Tap to open any photo.
 3. **Year five:** the 5-year anniversary in 2027 and what's coming next year, with a button back to the form.
 4. **Who's played the room:** scrolling name rows (social proof).
@@ -24,6 +24,19 @@ On phones, a "Get on the 2027 list" bar sticks to the bottom once the form is of
   `<script type="application/ld+json">` at the top of `index.html` so the two match.
 Every sign-up is sent with `list: "aih-2027-interest"` so you can segment it in your CRM.
 
+## Sign-ups: Cymbal
+
+Sign-ups are collected by **Cymbal** (page 130661, form 1700), embedded in the hero card.
+- The IDs live in `public/js/config.js` under `cymbal`. Change them there if you swap forms.
+- Cymbal draws its form inside a frame from `app.cymbal.co`, so the site's CSS can't style the fields.
+  Set these in Cymbal's form editor so it matches the card: background `#F6EEDF` (or transparent),
+  text `#110D0B`, button `#FFB81C` with `#110D0B` text, rounded/pill button.
+- Set the SMS consent wording, the thank-you message and the email/SMS automations in Cymbal.
+  The consent should link to `https://www.amapianoishere.com/terms` and `/privacy`.
+- `public/_headers` allows Cymbal's scripts (`cymb.co`, `betterstack.net`) and frame (`app.cymbal.co`).
+  If Cymbal ever loads from a new domain, add it there or the form won't show.
+- The Worker's `/api/subscribe` endpoint is no longer used by the page; it's kept in case you switch back.
+
 ## SEO and AEO (search and AI answers)
 
 - **Structured data** (JSON-LD in `index.html`): Organization (Global Bounce Presents), WebSite, WebPage,
@@ -31,7 +44,7 @@ Every sign-up is sent with `list: "aih-2027-interest"` so you can segment it in 
 - **When 2027 dates are announced**, add one `Event` per night (name, `startDate`, venue address, ticket `offers`)
   to the JSON-LD. That makes each date eligible for Google's event listings.
 - **`robots.txt`** welcomes search and AI crawlers and points to **`sitemap.xml`**. Update the sitemap's `lastmod` dates when pages change.
-- **Privacy Policy (`/privacy`) and SMS Terms (`/terms`)** are linked from the form, as carriers require for SMS registration.
+- **Privacy Policy (`/privacy`) and SMS Terms (`/terms`)** are linked under the form, as carriers require for SMS registration.
   They are templates: have them reviewed before you register your texting campaign.
 
 ## Project layout
